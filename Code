@@ -50,6 +50,7 @@ def insertarRegistro():
             print("Error: Ese nombre ya está registrado.")
 
         # Bloque 3: Mensaje de confirmación y se añade a la persona
+        dni = generar_dni()
         while dni in persona:
             dni = generar_dni() # Se asegura de que no hayan repetidos
         persona[dni] = nombre
@@ -88,6 +89,10 @@ def buscarPersona():
                 print("Error:elige una de las opciones validas")
 
 def modificarPersona():
+    """
+    Localiza un registro por DNI o nombre y permite actualizar el nombre
+    asociado tras validar que cumple con el formato y no está repetido.
+    """
     if not persona:
         print("No hay personas registradas para modificar.")
     bucle = True
@@ -96,14 +101,15 @@ def modificarPersona():
             num = int(input("Modificar buscando por DNI (1) o por nombre (2): "))
             dni_encontrado = None
 
-            if num == 1:
+            # Bloque 1: Localizar el DNI del registro a modificar
+            if(num == 1):
                 dni_buscado = input("Escribe el DNI: ").strip().upper()
                 if dni_buscado in persona:
                     dni_encontrado = dni_buscado
                 else:
                     print("Error: No existe ninguna persona con ese DNI.")
 
-            elif num == 2:
+            elif(num == 2):
                 nombre_buscado = input("Escribe el Nombre actual: ").strip().lower()
                 for dni, nombre in persona.items():
                     if nombre.lower() == nombre_buscado:
@@ -113,7 +119,7 @@ def modificarPersona():
             else:
                 print("Error: Elige una de las opciones válidas (1 o 2).")
 
-            # Si encontramos a la persona, pedimos y validamos el nuevo nombre
+            # Bloque 2: Solicitar, validar y guardar el nuevo nombre
             if dni_encontrado:
                 print(f"Registro actual -> DNI: {dni_encontrado} | Nombre: {persona[dni_encontrado]}")
                 
@@ -128,20 +134,32 @@ def modificarPersona():
                         persona[dni_encontrado] = nuevo_nombre
                         print(f"Registro actualizado -> DNI: {dni_encontrado} | Nombre: {persona[dni_encontrado]}")
                         bucle = False
+                        return # Sale de la función tras completar la modificación
 
         except ValueError:
             print("Error: Introduce un número válido (1 o 2).")
         
 def eliminarPersona():
+    """
+    Elimina un registro del diccionario global buscando a la persona
+    por su DNI o por su nombre.
+    """
     bucle = True
     while(bucle):
         num = int(input("Eliminar por DNI (1) o nombre (2)"))
+
+        # Bloque 1: Eliminación directa por clave (DNI)
         if(num == 1):
             dni_buscado = input("Escribe el DNI: ").strip().upper()
             if dni_buscado in persona:
                 del persona[dni_buscado]
                 print("Persona eliminada")
                 bucle = False
+                break
+            else:
+                print("Error: No existe ninguna persona con ese DNI.")  
+
+        # Bloque 2: Eliminación por valor (Nombre)
         elif(num == 2):
             nombre_buscado = input("Escribe el Nombre: ").strip().lower()
             for dni, nombre in persona.items():
@@ -149,32 +167,47 @@ def eliminarPersona():
                     del persona[dni]
                     print("Persona eliminada")
                     bucle = False
+                    break
         else:
             print("Error:elige una de las opciones validas")
 
 def mostrarTodo():
-    for dni, nombre in persona.items():
-        print(f"Nombre: {nombre} | DNI: {dni}")
-
+    """
+    Muestra por consola todos los registros almacenados actualmente
+    en el diccionario global con formato legible.
+    """
+    if not persona:
+        print("La lista está vacía. No hay personas registradas.")
+        return
+    else:
+        # Listado sobre cada par clave-valor del diccionario para imprimirlo
+        for dni, nombre in persona.items():
+            print(f"Nombre: {nombre} | DNI: {dni}")
+# --- BLOQUE PRINCIPAL: MENÚ INTERACTIVO ---
 bucle = True
 while bucle:
-    opcion = int(input("¿Que desea hacer?, Escoja una de las siguientes opciones: 1.Insertar(1), 2.Buscar(2), 3.Modificar(3), 4.Eliminar(4), 5.Mostrar Todo(5), 6.Finalizar(6)"))
-    match opcion:
-        case 1:
-            print("Inserta una persona")
-            insertarRegistro()
-        case 2:
-            print("Buscar una persona") 
-            buscarPersona()
-        case 3:
-            print("Modificar una Persona")
-            modificarPersona()
-        case 4:
-            print("Eliminar una Persona")
-            eliminarPersona()
-        case 5:
-            print("Mostrar lista completa de personas")
-            mostrarTodo()
-        case 6:
-            print("Finalizando el programa")
-            bucle = False
+    try:
+        # Mostramos el menú y capturamos la opción del usuario
+        opcion = int(input("¿Que desea hacer?, Escoja una de las siguientes opciones: 1.Insertar(1), 2.Buscar(2), 3.Modificar(3), 4.Eliminar(4), 5.Mostrar Todo(5), 6.Finalizar(6)"))
+        # Ejecutamos la función correspondiente según la opción elegida
+        match opcion:
+            case 1:
+                print("Inserta una persona")
+                insertarRegistro()
+            case 2:
+                print("Buscar una persona") 
+                buscarPersona()
+            case 3:
+                print("Modificar una Persona")
+                modificarPersona()
+            case 4:
+                print("Eliminar una Persona")
+                eliminarPersona()
+            case 5:
+                print("Mostrar lista completa de personas")
+                mostrarTodo()
+            case 6:
+                print("Finalizando el programa")
+                bucle = False
+    except ValueError:
+        print("Error: Debes introducir un número entero válido.")
