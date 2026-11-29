@@ -1,5 +1,12 @@
 import random
 import re
+"""
+Sistema de Gestión de Personas (CRUD).
+
+Este programa permite insertar, buscar, modificar, eliminar y listar
+personas identificadas mediante un DNI español generado automáticamente.
+"""
+
 persona = {}
 
 def generar_dni():
@@ -15,23 +22,19 @@ def generar_dni():
 def insertarRegistro():
     bucle = True
     while(bucle):
-        try:
-            nombre = input("Introduce el nombre: ").strip()
-            if (not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$', nombre)):
-                raise ValueError("Error: Solo se admiten nombres reales (letras y espacios).")
-            if (any(nombre.lower() == n.lower() for n in persona.values())):
-                raise ValueError("Error: Ese nombre ya está registrado.")
-
-            dni = generar_dni()
-            persona[dni] = nombre
-            print(f"Registro guardado: Nombre: {nombre} | DNI: {dni}")
-            bucle = False
-            return persona
-
-        except ValueError as e:
-            print(e)
+        nombre = input("Introduce el nombre: ").strip()
+        if (not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$', nombre)):
+            print("Error: Solo se admiten nombres reales (letras y espacios).")
             continue
-
+        if (any(nombre.lower() == n.lower() for n in persona.values())):
+            print("Error: Ese nombre ya está registrado.")
+            continue
+        dni = generar_dni()
+        persona[dni] = nombre
+        print(f"Registro guardado: Nombre: {nombre} | DNI: {dni}")
+        bucle = False
+        return persona
+    
 def buscarPersona():
     bucle = True
     while(bucle):   
@@ -48,19 +51,16 @@ def buscarPersona():
                 except ValueError:
                     print("Error: No existe esta persona")
             elif(num == 2):
-                try:
-                    nombre_buscado = input("Escribe el Nombre: ").strip().lower()
-                    encontrado = False
-                    for dni, nombre in persona.items():
-                        if nombre.lower() == nombre_buscado:
-                            print(f"Encontrado -> DNI: {dni} | Nombre: {persona[dni]}")
-                            encontrado = True
-                            bucle = False
+                nombre_buscado = input("Escribe el Nombre: ").strip().lower()
+                encontrado = False
+                for dni, nombre in persona.items():
+                    if nombre.lower() == nombre_buscado:
+                        print(f"Encontrado -> DNI: {dni} | Nombre: {persona[dni]}")
+                        encontrado = True
+                        bucle = False
 
-                        if not encontrado:
-                            raise ValueError
-                except ValueError:
-                    print("Error: No existe esta persona")
+                    if not encontrado:
+                        print("Error: No existe esta persona")
             else:
                 raise ValueError
 
@@ -69,34 +69,68 @@ def buscarPersona():
             continue
 
 def modificarPersona():
+    if not persona:
+        print("No hay personas registradas para modificar.")
     bucle = True
-    num = int(input(""))
-    while(bucle):
+    while bucle:
+        try:
+            num = int(input("Modificar buscando por DNI (1) o por nombre (2): "))
+            dni_encontrado = None
+
+            if num == 1:
+                dni_buscado = input("Escribe el DNI: ").strip().upper()
+                if dni_buscado in persona:
+                    dni_encontrado = dni_buscado
+                else:
+                    print("Error: No existe ninguna persona con ese DNI.")
+
+            elif num == 2:
+                nombre_buscado = input("Escribe el Nombre actual: ").strip().lower()
+                for dni, nombre in persona.items():
+                    if nombre.lower() == nombre_buscado:
+                        dni_encontrado = dni
+                if not dni_encontrado:
+                    print("Error: No existe ninguna persona con ese nombre.")
+            else:
+                print("Error: Elige una de las opciones válidas (1 o 2).")
+
+            # Si encontramos a la persona, pedimos y validamos el nuevo nombre
+            if dni_encontrado:
+                print(f"Registro actual -> DNI: {dni_encontrado} | Nombre: {persona[dni_encontrado]}")
+                
+                while True:
+                    nuevo_nombre = input("Introduce el nuevo nombre: ").strip()
+                    
+                    if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$', nuevo_nombre):
+                        print("Error: Solo se admiten nombres reales (letras y espacios).")
+                    elif any(nuevo_nombre.lower() == n.lower() for d, n in persona.items() if d != dni_encontrado):
+                        print("Error: Ese nombre ya está registrado por otra persona.")
+                    else:
+                        persona[dni_encontrado] = nuevo_nombre
+                        print(f"Registro actualizado -> DNI: {dni_encontrado} | Nombre: {persona[dni_encontrado]}")
+                        bucle = False
+
+        except ValueError:
+            print("Error: Introduce un número válido (1 o 2).")
         
-
-
 def eliminarPersona():
     bucle = True
     while(bucle):
-        try:
-            num = int(input("Eliminar por DNI (1) o nombre (2)"))
-            if(num == 1):
-                dni_buscado = input("Escribe el DNI: ").strip().upper()
-                if dni_buscado in persona:
-                    del persona[dni_buscado]
+        num = int(input("Eliminar por DNI (1) o nombre (2)"))
+        if(num == 1):
+            dni_buscado = input("Escribe el DNI: ").strip().upper()
+            if dni_buscado in persona:
+                del persona[dni_buscado]
+                print("Persona eliminada")
+                bucle = False
+        elif(num == 2):
+            nombre_buscado = input("Escribe el Nombre: ").strip().lower()
+            for dni, nombre in persona.items():
+                if nombre.lower() == nombre_buscado:
+                    del persona[dni]
                     print("Persona eliminada")
                     bucle = False
-            elif(num == 2):
-                nombre_buscado = input("Escribe el Nombre: ").strip().lower()
-                for dni, nombre in persona.items():
-                    if nombre.lower() == nombre_buscado:
-                        del persona[dni]
-                        print("Persona eliminada")
-                        bucle = False
-            else:
-                raise ValueError
-            
-        except ValueError:
+        else:
             print("Error:elige una de las opciones validas")
 
 def mostrarTodo():
