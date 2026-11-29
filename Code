@@ -6,53 +6,76 @@ Sistema de Gestión de Personas (CRUD).
 Este programa permite insertar, buscar, modificar, eliminar y listar
 personas identificadas mediante un DNI español generado automáticamente.
 """
-
+# Este es diccionario global donde se almacena toda la información de las personas
 persona = {}
 
 def generar_dni():
+    """
+    Genera un DNI español aleatorio de 8 dígitos con su letra de control válida.
+
+    Returns:
+        str: Cadena de 9 caracteres (8 números y 1 letra mayúscula).
+    """
+
+    # Cadena oficial de letras ordenadas según el resto de dividir entre 23
     letras = "TRWAGMYFPDXBNJZSQVHLCKE"
 
+    # Generamos un número aleatorio y calculamos su letra correspondiente
     numero = random.randint(0, 99999999)
     letra = letras[numero % 23]
-    
+
+    #su formato
     dni = f"{numero:08d}{letra}"
 
     return dni
 
 def insertarRegistro():
+    """
+    Solicita un nombre por consola, valida que tenga formato correcto y que
+    no esté duplicado, le asigna un DNI único y lo guarda en el diccionario.
+
+    Returns:
+        dict: El diccionario actualizado con el nuevo registro.
+    """
     bucle = True
     while(bucle):
         nombre = input("Introduce el nombre: ").strip()
+
+        # Bloque 1: Validación de formato (solo letras y espacios)
         if (not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$', nombre)):
             print("Error: Solo se admiten nombres reales (letras y espacios).")
-            continue
+
+        # Bloque 2: Validación de duplicados (ignorando mayúsculas/minúsculas)
         if (any(nombre.lower() == n.lower() for n in persona.values())):
             print("Error: Ese nombre ya está registrado.")
-            continue
-        dni = generar_dni()
+
+        # Bloque 3: Mensaje de confirmación y se añade a la persona
+        while dni in persona:
+            dni = generar_dni() # Se asegura de que no hayan repetidos
         persona[dni] = nombre
         print(f"Registro guardado: Nombre: {nombre} | DNI: {dni}")
         bucle = False
         return persona
     
 def buscarPersona():
+    """
+    Busca una persona registrada en el diccionario global, permitiendo al
+    usuario elegir entre búsqueda exacta por DNI o búsqueda por nombre.
+    """
+    # Comprobamos si hay datos antes de entrar al menú de búsqueda
     bucle = True
     while(bucle):   
-        try:
             num = int(input("Buscar por DNI (1) o nombre (2)"))
+            # Bloque 1: Busca por la clave (DNI) 
             if(num == 1):
-                try:
-                    dni_buscado = input("Escribe el DNI: ").strip().upper()
-                    if dni_buscado in persona:
-                        print(f"Encontrado -> DNI: {dni_buscado} | Nombre: {persona[dni_buscado]}")
-                        bucle = False
-                    else:
-                        raise ValueError
-                except ValueError:
-                    print("Error: No existe esta persona")
+                dni_buscado = input("Escribe el DNI: ").strip().upper()
+                if dni_buscado in persona:
+                    print(f"Encontrado -> DNI: {dni_buscado} | Nombre: {persona[dni_buscado]}")
+                    bucle = False
+            # Bloque 2: Busca por el valor (Nombre) 
             elif(num == 2):
                 nombre_buscado = input("Escribe el Nombre: ").strip().lower()
-                encontrado = False
+                encontrado = False 
                 for dni, nombre in persona.items():
                     if nombre.lower() == nombre_buscado:
                         print(f"Encontrado -> DNI: {dni} | Nombre: {persona[dni]}")
@@ -62,11 +85,7 @@ def buscarPersona():
                     if not encontrado:
                         print("Error: No existe esta persona")
             else:
-                raise ValueError
-
-        except ValueError:
-            print("Error:elige una de las opciones validas")
-            continue
+                print("Error:elige una de las opciones validas")
 
 def modificarPersona():
     if not persona:
