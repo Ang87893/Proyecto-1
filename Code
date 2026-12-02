@@ -67,7 +67,10 @@ def buscarPersona():
     bucle = True
     while(bucle):
         try:
-            num = int(input("Buscar por DNI (1) o nombre (2)"))
+            num = int(input("Buscar por:" +
+                            "\n DNI (1)" +
+                            "\n Nombre (2)" +
+                            "\n Escribe el número aqui:"))
             # Bloque 1: Busca por la clave (DNI) 
             if(num == 1):
                 dni_buscado = input("Escribe el DNI: ").strip().upper()
@@ -101,7 +104,10 @@ def modificarPersona():
     bucle = True
     while bucle:
         try:
-            num = int(input("Modificar buscando por DNI (1) o por nombre (2): "))
+            num = int(input("Modificar buscando por:" +
+                            "\n DNI (1)" +
+                            "\n Nombre (2)" +
+                            "\n Escribe el número aqui:"))
             dni_encontrado = None
 
             # Bloque 1: Localizar el DNI del registro a modificar
@@ -149,7 +155,10 @@ def eliminarPersona():
     """
     bucle = True
     while(bucle):
-        num = int(input("Eliminar por DNI (1) o nombre (2)"))
+        num = int(input("Eliminar por: " +
+                        "\n DNI (1)" +
+                        "\n Nombre (2)" +
+                        "\n Escribe el número aqui:"))
 
         # Bloque 1: Eliminación directa por clave (DNI)
         if(num == 1):
@@ -191,7 +200,16 @@ bucle = True
 while bucle:
     try:
         # Mostramos el menú y capturamos la opción del usuario
-        opcion = int(input("¿Que desea hacer?, Escoja una de las siguientes opciones: 1.Insertar(1), 2.Buscar(2), 3.Modificar(3), 4.Eliminar(4), 5.Mostrar Todo(5), 6.Finalizar(6)"))
+        opcion = int(input("¿Que desea hacer?, Escoja una de las siguientes opciones: " +
+                           "\n -------------------------" +
+                           "\n |1.Insertar (1),         " +
+                           "\n |2.Buscar (2),           " +
+                           "\n |3.Modificar (3),        " +
+                           "\n |4.Eliminar (4),         " +
+                           "\n |5.Mostrar Todo (5),     " +
+                           "\n |6.Finalizar (6)         " +
+                           "\n |                        " +
+                           "\n |Escribe el número aqui:"))
         # Ejecutamos la función correspondiente según la opción elegida
         match opcion:
             case 1:
