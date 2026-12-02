@@ -65,7 +65,8 @@ def buscarPersona():
     """
     # Comprobamos si hay datos antes de entrar al menú de búsqueda
     bucle = True
-    while(bucle):   
+    while(bucle):
+        try:
             num = int(input("Buscar por DNI (1) o nombre (2)"))
             # Bloque 1: Busca por la clave (DNI) 
             if(num == 1):
@@ -86,7 +87,9 @@ def buscarPersona():
                     if not encontrado:
                         print("Error: No existe esta persona")
             else:
-                print("Error:elige una de las opciones validas")
+                raise ValueError
+        except ValueError:
+            print("Error:elige una de las opciones validas")
 
 def modificarPersona():
     """
@@ -117,7 +120,7 @@ def modificarPersona():
                 if not dni_encontrado:
                     print("Error: No existe ninguna persona con ese nombre.")
             else:
-                print("Error: Elige una de las opciones válidas (1 o 2).")
+                raise ValueError
 
             # Bloque 2: Solicitar, validar y guardar el nuevo nombre
             if dni_encontrado:
