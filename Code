@@ -44,20 +44,19 @@ def insertarRegistro():
         # Bloque 1: Validación de formato (solo letras y espacios)
         if (not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$', nombre)):
             print("Error: Solo se admiten nombres reales (letras y espacios).")
-
         # Bloque 2: Validación de duplicados (ignorando mayúsculas/minúsculas)
-        if (any(nombre.lower() == n.lower() for n in persona.values())):
+        elif (any(nombre.lower() == n.lower() for n in persona.values())):
             print("Error: Ese nombre ya está registrado.")
+        else:
+            # Bloque 3: Mensaje de confirmación y se añade a la persona
+            dni = generar_dni()
+            while dni in persona:
+                dni = generar_dni() # Se asegura de que no hayan repetidos
+            persona[dni] = nombre
+            print(f"Registro guardado: Nombre: {nombre} | DNI: {dni}")
+            bucle = False
+            return persona
 
-        # Bloque 3: Mensaje de confirmación y se añade a la persona
-        dni = generar_dni()
-        while dni in persona:
-            dni = generar_dni() # Se asegura de que no hayan repetidos
-        persona[dni] = nombre
-        print(f"Registro guardado: Nombre: {nombre} | DNI: {dni}")
-        bucle = False
-        return persona
-    
 def buscarPersona():
     """
     Busca una persona registrada en el diccionario global, permitiendo al
